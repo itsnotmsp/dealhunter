@@ -145,3 +145,19 @@ def recent_deal_exists(product_id, current_price):
     ).fetchone()
     conn.close()
     return row is not None
+def get_product(product_id):
+    conn = get_connection()
+    row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def add_notification(deal_id, status):
+    conn = get_connection()
+    conn.execute(
+        "INSERT INTO notifications (deal_id, status, sent_at) "
+        "VALUES (?, ?, CASE WHEN ? = 'sent' THEN CURRENT_TIMESTAMP END)",
+        (deal_id, status, status),
+    )
+    conn.commit()
+    conn.close()
